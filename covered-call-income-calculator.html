@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Covered Call Income Calculator – Monthly &amp; Annual Income From Selling Calls (Free)</title>
+<meta name="description" content="Free covered call income calculator: estimate monthly and yearly income from selling covered calls on your shares, your premium yield, and how many shares you need for a target income.">
+<link rel="canonical" href="https://optionpayoffcalc.com/covered-call-income-calculator">
+<meta property="og:title" content="Covered Call Income Calculator – Monthly &amp; Annual Income From Selling Calls (Free)">
+<meta property="og:description" content="Free covered call income calculator: estimate monthly and yearly income from selling covered calls on your shares, your premium yield, and how many shares you need for a target income.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://optionpayoffcalc.com/covered-call-income-calculator">
+<link rel="stylesheet" href="/style.css?v=2">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2578478996439274" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Covered Call Income Calculator", "url": "https://optionpayoffcalc.com/covered-call-income-calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much can you make selling covered calls?", "acceptedAnswer": {"@type": "Answer", "text": "On a $25,000 position, 1% per month in premium is about $250 a month. Typical ranges are 0.5% to 1.5% per month, depending on volatility and how close the strike is."}}, {"@type": "Question", "name": "How many shares do I need to sell covered calls?", "acceptedAnswer": {"@type": "Answer", "text": "At least 100 shares for one contract. Use the target income field to see how many shares a given monthly income requires."}}, {"@type": "Question", "name": "Is covered call income taxed?", "acceptedAnswer": {"@type": "Answer", "text": "In most countries option premiums are taxable when the position closes. Rules differ by country and account type."}}, {"@type": "Question", "name": "Do covered calls reduce dividends?", "acceptedAnswer": {"@type": "Answer", "text": "No, you keep the dividends while you own the shares. But in-the-money calls can be assigned early just before the ex-dividend date."}}]}]}</script>
+</head>
+<body data-strategy="">
+<header><div class="wrap"><a class="logo" href="/">OptionPayoff<span>Calc</span></a><span style="color:var(--mut);font-size:13px">Free · No sign-up · Runs in your browser</span></div></header>
+<main class="wrap">
+<nav class="tools" aria-label="Calculators"><a href="/" class="">Options Profit Calculator</a><a href="/covered-call-calculator" class="">Covered Call</a><a href="/cash-secured-put-calculator" class="">Cash-Secured Put</a><a href="/wheel-strategy-calculator" class="">Wheel Strategy</a><a href="/covered-call-breakeven-calculator" class="">CC Breakeven</a><a href="/covered-call-income-calculator" class="on">CC Income</a><a href="/roll-covered-call-calculator" class="">Roll Calculator</a><a href="/sell-put-calculator" class="">Sell Put</a><a href="/protective-put-calculator" class="">Protective Put</a><a href="/iron-condor-calculator" class="">Iron Condor</a><a href="/dividend-reinvestment-calculator" class="">Dividend (DRIP)</a><a href="/yield-on-cost-calculator" class="">Yield on Cost</a><a href="/fire-calculator" class="">FIRE</a></nav>
+<h1>Covered Call Income Calculator</h1>
+<p class="sub">Estimate how much monthly and yearly income you can make selling covered calls on the shares you own.</p>
+
+<section class="card" style="margin-bottom:16px">
+ <h2>Covered call income calculator</h2>
+ <div class="row row3">
+  <div><label for="ciShares">Shares you own</label><input id="ciShares" type="number" step="100" min="0" value="500"></div>
+  <div><label for="ciPrice">Share price ($)</label><input id="ciPrice" type="number" step="0.01" value="50"></div>
+  <div><label for="ciPrem">Premium per share, per call ($)</label><input id="ciPrem" type="number" step="0.01" value="0.80"></div>
+ </div>
+ <div class="row row3">
+  <div><label for="ciDays">Days per call (cycle)</label><input id="ciDays" type="number" step="1" min="1" value="30"></div>
+  <div><label for="ciCover">% of shares covered</label><input id="ciCover" type="number" step="10" min="0" max="100" value="100"></div>
+  <div><label for="ciDiv">Dividend yield (%)</label><input id="ciDiv" type="number" step="0.1" min="0" value="0"></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="k">You can sell</div><div class="v" id="ciContracts">–</div></div>
+  <div class="stat"><div class="k">Income per call</div><div class="v" id="ciCycle">–</div></div>
+  <div class="stat"><div class="k">Monthly income</div><div class="v pos" id="ciMonth">–</div></div>
+  <div class="stat"><div class="k">Annual income</div><div class="v pos" id="ciYear">–</div></div>
+  <div class="stat" style="grid-column:span 2"><div class="k">Premium yield on your shares</div><div class="v" id="ciYield" style="font-size:15px">–</div></div>
+  <div class="stat" style="grid-column:span 2"><div class="k">Calls + dividends</div><div class="v" id="ciTotal" style="font-size:15px">–</div></div>
+ </div>
+ <div class="row" style="align-items:end"><div><label for="ciTarget">Target monthly income ($)</label><input id="ciTarget" type="number" step="100" min="0" value="1000"></div><div></div></div>
+ <p id="ciNeed" style="font-size:14px;margin:0 0 12px"></p>
+</section>
+<div class="ad-slot"><!-- ADSENSE -->Advertisement</div>
+<section class="card">
+ <h2>Income over 12 months</h2>
+ <table class="pl"><thead><tr><th>Month</th><th>Income</th><th>Cumulative</th></tr></thead><tbody id="ciRows"></tbody></table>
+</section>
+
+<article>
+
+<h2>How to use the income calculator</h2>
+<ol>
+ <li>Enter how many shares you own and the share price.</li>
+ <li>Enter the premium you usually get per share for each call and how many days each call lasts.</li>
+ <li>Optionally set what percentage of your shares you cover and the stock's dividend yield.</li>
+ <li>Enter a target monthly income to see how many shares you would need.</li>
+</ol>
+<h2>How covered call income is calculated</h2>
+<p>Each 100 shares let you sell one call. Income per cycle = contracts × 100 × premium per share. The calculator multiplies that by the number of cycles in a year (365 ÷ days per call) and divides by 12 for a monthly figure.</p>
+<h2>Premium yield</h2>
+<p>Premium yield = yearly premium ÷ value of your shares. Selling calls with a delta around 0.20–0.30 on large, stable stocks often produces 0.5% to 1.5% per month, more on volatile stocks and less on quiet ones. Higher yields usually mean strikes closer to the price and a higher chance of the shares being called away.</p>
+<h2>Why real income varies</h2>
+<p>Premiums change with implied volatility, so some months pay more than others. If the stock rises above the strike, you either let the shares go or <a href="/roll-covered-call-calculator">roll the call</a>, often for a smaller credit. If it falls, premiums at the same strikes shrink. Treat the result as an average, not a promise.</p>
+<h2>Related calculators</h2>
+<p>Check a single trade with the <a href="/covered-call-calculator">covered call calculator</a> or the <a href="/covered-call-breakeven-calculator">breakeven calculator</a>, and compare with dividend income using the <a href="/dividend-reinvestment-calculator">DRIP calculator</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>How much can you make selling covered calls?</h3>
+<p>On a $25,000 position, 1% per month in premium is about $250 a month. Typical ranges are 0.5% to 1.5% per month, depending on volatility and how close the strike is.</p>
+<h3>How many shares do I need to sell covered calls?</h3>
+<p>At least 100 shares for one contract. Use the target income field to see how many shares a given monthly income requires.</p>
+<h3>Is covered call income taxed?</h3>
+<p>In most countries option premiums are taxable when the position closes. Rules differ by country and account type.</p>
+<h3>Do covered calls reduce dividends?</h3>
+<p>No, you keep the dividends while you own the shares. But in-the-money calls can be assigned early just before the ex-dividend date.</p>
+<p class="related"><b>More calculators:</b> <a href="/">Options Profit Calculator</a> · <a href="/covered-call-calculator">Covered Call calculator</a> · <a href="/cash-secured-put-calculator">Cash-Secured Put calculator</a> · <a href="/wheel-strategy-calculator">Wheel Strategy calculator</a> · <a href="/covered-call-breakeven-calculator">CC Breakeven calculator</a> · <a href="/roll-covered-call-calculator">Roll Calculator calculator</a> · <a href="/sell-put-calculator">Sell Put calculator</a> · <a href="/protective-put-calculator">Protective Put calculator</a> · <a href="/iron-condor-calculator">Iron Condor calculator</a> · <a href="/dividend-reinvestment-calculator">Dividend (DRIP) calculator</a> · <a href="/yield-on-cost-calculator">Yield on Cost calculator</a> · <a href="/fire-calculator">FIRE calculator</a></p>
+<p style="font-size:13px;color:var(--mut)"><i>For educational purposes only. Not financial advice. Options involve risk and are not suitable for all investors.</i></p>
+</article>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> OptionPayoffCalc · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · Calculations run locally in your browser.</div></footer>
+<div class="toast" id="toast">Link copied</div>
+<script src="/calc.js?v=6"></script>
+</body>
+</html>

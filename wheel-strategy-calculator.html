@@ -17,7 +17,7 @@
 <body data-strategy="csp">
 <header><div class="wrap"><a class="logo" href="/">OptionPayoff<span>Calc</span></a><span style="color:var(--mut);font-size:13px">Free · No sign-up · Runs in your browser</span></div></header>
 <main class="wrap">
-<nav class="tools" aria-label="Calculators"><a href="/" class="">Options Profit Calculator</a><a href="/covered-call-calculator" class="">Covered Call</a><a href="/cash-secured-put-calculator" class="">Cash-Secured Put</a><a href="/wheel-strategy-calculator" class="on">Wheel Strategy</a><a href="/covered-call-breakeven-calculator" class="">CC Breakeven</a><a href="/roll-covered-call-calculator" class="">Roll Calculator</a><a href="/iron-condor-calculator" class="">Iron Condor</a><a href="/dividend-reinvestment-calculator" class="">Dividend (DRIP)</a><a href="/yield-on-cost-calculator" class="">Yield on Cost</a><a href="/fire-calculator" class="">FIRE</a></nav>
+<nav class="tools" aria-label="Calculators"><a href="/" class="">Options Profit Calculator</a><a href="/covered-call-calculator" class="">Covered Call</a><a href="/cash-secured-put-calculator" class="">Cash-Secured Put</a><a href="/wheel-strategy-calculator" class="on">Wheel Strategy</a><a href="/covered-call-breakeven-calculator" class="">CC Breakeven</a><a href="/covered-call-income-calculator" class="">CC Income</a><a href="/roll-covered-call-calculator" class="">Roll Calculator</a><a href="/sell-put-calculator" class="">Sell Put</a><a href="/protective-put-calculator" class="">Protective Put</a><a href="/iron-condor-calculator" class="">Iron Condor</a><a href="/dividend-reinvestment-calculator" class="">Dividend (DRIP)</a><a href="/yield-on-cost-calculator" class="">Yield on Cost</a><a href="/fire-calculator" class="">FIRE</a></nav>
 <h1>Wheel Strategy Calculator</h1>
 <p class="sub">Model the full wheel: cash-secured put, assignment and covered call. See your cost basis and annualized return in each scenario.</p>
 
@@ -56,6 +56,7 @@
    <option value="bear_put">Bear Put Spread</option>
    <option value="iron_condor">Iron Condor</option>
    <option value="collar">Collar</option>
+   <option value="protective_put">Protective Put (Married Put)</option>
    <option value="long_straddle">Long Straddle</option>
    <option value="custom">Custom (build your own)</option>
   </select>
@@ -141,12 +142,12 @@
 <p>Usually not, because assignment would lock in a loss. Many wheel traders only sell calls at or above their cost basis.</p>
 <h3>How often can I run the wheel?</h3>
 <p>As often as each leg expires. Weekly and monthly expirations are both common; compare them using the annualized return.</p>
-<p class="related"><b>More calculators:</b> <a href="/">Options Profit Calculator</a> · <a href="/covered-call-calculator">Covered Call calculator</a> · <a href="/cash-secured-put-calculator">Cash-Secured Put calculator</a> · <a href="/covered-call-breakeven-calculator">CC Breakeven calculator</a> · <a href="/roll-covered-call-calculator">Roll Calculator calculator</a> · <a href="/iron-condor-calculator">Iron Condor calculator</a> · <a href="/dividend-reinvestment-calculator">Dividend (DRIP) calculator</a> · <a href="/yield-on-cost-calculator">Yield on Cost calculator</a> · <a href="/fire-calculator">FIRE calculator</a></p>
+<p class="related"><b>More calculators:</b> <a href="/">Options Profit Calculator</a> · <a href="/covered-call-calculator">Covered Call calculator</a> · <a href="/cash-secured-put-calculator">Cash-Secured Put calculator</a> · <a href="/covered-call-breakeven-calculator">CC Breakeven calculator</a> · <a href="/covered-call-income-calculator">CC Income calculator</a> · <a href="/roll-covered-call-calculator">Roll Calculator calculator</a> · <a href="/sell-put-calculator">Sell Put calculator</a> · <a href="/protective-put-calculator">Protective Put calculator</a> · <a href="/iron-condor-calculator">Iron Condor calculator</a> · <a href="/dividend-reinvestment-calculator">Dividend (DRIP) calculator</a> · <a href="/yield-on-cost-calculator">Yield on Cost calculator</a> · <a href="/fire-calculator">FIRE calculator</a></p>
 <p style="font-size:13px;color:var(--mut)"><i>For educational purposes only. Not financial advice. Options involve risk and are not suitable for all investors.</i></p>
 </article>
 </main>
 <footer><div class="wrap">© <span id="yr"></span> OptionPayoffCalc · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · Calculations run locally in your browser.</div></footer>
 <div class="toast" id="toast">Link copied</div>
-<script src="/calc.js?v=4"></script>
+<script src="/calc.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell Put Calculator – Return, Assignment Probability &amp; Effective Buy Price (Free)</title>
+<meta name="description" content="Free sell put calculator: premium, return on cash, annualized yield, chance of assignment, probability of profit and the effective price you pay for the shares if assigned.">
+<link rel="canonical" href="https://optionpayoffcalc.com/sell-put-calculator">
+<meta property="og:title" content="Sell Put Calculator – Return, Assignment Probability &amp; Effective Buy Price (Free)">
+<meta property="og:description" content="Free sell put calculator: premium, return on cash, annualized yield, chance of assignment, probability of profit and the effective price you pay for the shares if assigned.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://optionpayoffcalc.com/sell-put-calculator">
+<link rel="stylesheet" href="/style.css?v=2">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2578478996439274" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Sell Put Calculator", "url": "https://optionpayoffcalc.com/sell-put-calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is selling puts a good strategy?", "acceptedAnswer": {"@type": "Answer", "text": "It pays steady premium when stocks are flat or rising. The risk is a sharp drop: you still have to buy the shares at the strike. Only sell puts on stocks you're willing to own."}}, {"@type": "Question", "name": "What is the maximum loss when selling a put?", "acceptedAnswer": {"@type": "Answer", "text": "Strike minus premium, times 100 per contract, if the stock goes to zero."}}, {"@type": "Question", "name": "How is the chance of assignment estimated?", "acceptedAnswer": {"@type": "Answer", "text": "From the implied volatility, assuming a lognormal stock price at expiration. It's an estimate; early assignment is also possible with American-style options."}}, {"@type": "Question", "name": "Do I need the full cash to sell a put?", "acceptedAnswer": {"@type": "Answer", "text": "For a cash-secured put, yes: strike × 100 per contract. Margin accounts may require less, but that adds leverage and risk."}}]}]}</script>
+</head>
+<body data-strategy="csp">
+<header><div class="wrap"><a class="logo" href="/">OptionPayoff<span>Calc</span></a><span style="color:var(--mut);font-size:13px">Free · No sign-up · Runs in your browser</span></div></header>
+<main class="wrap">
+<nav class="tools" aria-label="Calculators"><a href="/" class="">Options Profit Calculator</a><a href="/covered-call-calculator" class="">Covered Call</a><a href="/cash-secured-put-calculator" class="">Cash-Secured Put</a><a href="/wheel-strategy-calculator" class="">Wheel Strategy</a><a href="/covered-call-breakeven-calculator" class="">CC Breakeven</a><a href="/covered-call-income-calculator" class="">CC Income</a><a href="/roll-covered-call-calculator" class="">Roll Calculator</a><a href="/sell-put-calculator" class="on">Sell Put</a><a href="/protective-put-calculator" class="">Protective Put</a><a href="/iron-condor-calculator" class="">Iron Condor</a><a href="/dividend-reinvestment-calculator" class="">Dividend (DRIP)</a><a href="/yield-on-cost-calculator" class="">Yield on Cost</a><a href="/fire-calculator" class="">FIRE</a></nav>
+<h1>Sell Put Calculator</h1>
+<p class="sub">See what you earn selling a put, the chance of being assigned, and the price you'd effectively pay for the shares.</p>
+
+<section class="card" style="margin-bottom:16px">
+ <h2>Sell put calculator</h2>
+ <div class="row" style="grid-template-columns:repeat(4,1fr)">
+  <div><label for="spS">Stock price now ($)</label><input id="spS" type="number" step="0.01" value="50"></div>
+  <div><label for="spK">Put strike ($)</label><input id="spK" type="number" step="0.5" value="47"></div>
+  <div><label for="spP">Premium received ($/share)</label><input id="spP" type="number" step="0.01" value="0.85"></div>
+  <div><label for="spD">Days to expiry</label><input id="spD" type="number" step="1" min="1" value="30"></div>
+ </div>
+ <div class="row" style="grid-template-columns:repeat(4,1fr)">
+  <div><label for="spIV">Implied volatility (%)</label><input id="spIV" type="number" step="0.5" value="30"></div>
+  <div><label for="spN">Contracts</label><input id="spN" type="number" step="1" min="1" value="1"></div>
+  <div><label for="spFee">Fees per contract ($)</label><input id="spFee" type="number" step="0.05" value="0.65"></div>
+  <div></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="k">Premium collected</div><div class="v pos" id="spPrem">–</div></div>
+  <div class="stat"><div class="k">Cash to secure</div><div class="v" id="spCash">–</div></div>
+  <div class="stat" style="grid-column:span 2"><div class="k">Return on cash</div><div class="v" id="spRet" style="font-size:15px">–</div></div>
+  <div class="stat"><div class="k">Effective buy price</div><div class="v" id="spBE">–</div></div>
+  <div class="stat"><div class="k">Discount if assigned</div><div class="v" id="spDisc" style="font-size:15px">–</div></div>
+  <div class="stat"><div class="k">Chance of assignment</div><div class="v" id="spAssign">–</div></div>
+  <div class="stat"><div class="k">Probability of profit</div><div class="v" id="spPop">–</div></div>
+ </div>
+ <p id="spNote" style="font-size:14px;margin:0 0 12px"></p>
+ <table class="pl"><thead><tr><th>Stock at expiry</th><th>P/L</th><th>What happens</th></tr></thead><tbody id="spRows"></tbody></table>
+</section>
+<div class="grid">
+ <section class="card">
+  <h2>Setup</h2>
+  <label for="strat">Strategy</label>
+  <select id="strat">
+   <option value="covered_call">Covered Call</option>
+   <option value="csp">Cash-Secured Put</option>
+   <option value="long_call">Long Call</option>
+   <option value="long_put">Long Put</option>
+   <option value="bull_call">Bull Call Spread</option>
+   <option value="bear_put">Bear Put Spread</option>
+   <option value="iron_condor">Iron Condor</option>
+   <option value="collar">Collar</option>
+   <option value="protective_put">Protective Put (Married Put)</option>
+   <option value="long_straddle">Long Straddle</option>
+   <option value="custom">Custom (build your own)</option>
+  </select>
+  <p class="desc" id="desc"></p>
+  <div class="row">
+   <div><label for="S">Stock price ($)</label><input id="S" type="number" step="0.01" min="0.01" value="100"></div>
+   <div><label for="iv">Implied volatility (%)</label><input id="iv" type="number" step="0.5" min="1" value="30"></div>
+  </div>
+  <div class="row row3">
+   <div><label for="days">Days to expiry</label><input id="days" type="number" step="1" min="0" value="30"></div>
+   <div><label for="r">Interest rate (%)</label><input id="r" type="number" step="0.1" value="4.5"></div>
+   <div><label for="q">Dividend yield (%)</label><input id="q" type="number" step="0.1" min="0" value="0"></div>
+  </div>
+  <div class="row">
+   <div><label for="n">Contracts</label><input id="n" type="number" step="1" min="1" value="1"></div>
+   <div></div>
+  </div>
+  <h2 style="margin-top:6px">Legs</h2>
+  <table class="legs"><thead><tr><th>Type</th><th>Side</th><th>Qty</th><th>Strike</th><th>Price</th><th></th></tr></thead><tbody id="legs"></tbody></table>
+  <p style="font-size:12px;color:var(--mut);margin:6px 0 0">Option prices are filled with theoretical Black-Scholes values. Type your broker's real price to override (yellow = manual). For stock, "Strike" is your purchase price.</p>
+  <div class="btns">
+   <button class="b" id="addLeg">+ Add leg</button>
+   <button class="b" id="resetP">Reset to theoretical prices</button>
+   <button class="b pri" id="share">Copy share link</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Results</h2>
+  <div class="stats">
+   <div class="stat"><div class="k" id="netK">Net credit</div><div class="v" id="net">–</div></div>
+   <div class="stat"><div class="k">Max profit</div><div class="v pos" id="maxP">–</div></div>
+   <div class="stat"><div class="k">Max loss</div><div class="v neg" id="maxL">–</div></div>
+   <div class="stat"><div class="k">Probability of profit</div><div class="v" id="pop">–</div></div>
+   <div class="stat" style="grid-column:span 2"><div class="k">Breakeven(s) at expiry</div><div class="v" id="be">–</div></div>
+   <div class="stat" style="grid-column:span 2" id="extraBox"><div class="k" id="extraK">Return on risk</div><div class="v" id="extra">–</div></div>
+  </div>
+  <div class="legend"><span><i></i>P/L at expiration</span><span><i class="d"></i>P/L on selected date</span></div>
+  <div class="slider"><span id="atLbl">Today</span><input id="at" type="range" min="0" max="30" value="0" aria-label="Days from now"></div>
+  <div id="chartBox"><canvas id="chart"></canvas><div id="tip"></div></div>
+  <div class="greeks">
+   <div class="stat"><div class="k">Delta (shares)</div><div class="v" id="gD">–</div></div>
+   <div class="stat"><div class="k">Gamma</div><div class="v" id="gG">–</div></div>
+   <div class="stat"><div class="k">Theta ($/day)</div><div class="v" id="gT">–</div></div>
+   <div class="stat"><div class="k">Vega ($/1% IV)</div><div class="v" id="gV">–</div></div>
+  </div>
+ </section>
+</div>
+<div class="ad-slot"><!-- ADSENSE -->Advertisement</div>
+<section class="card">
+ <h2>P/L by stock price</h2>
+ <table class="pl"><thead><tr><th>Stock price</th><th>Change</th><th>P/L at expiry</th><th>P/L on selected date</th></tr></thead><tbody id="plt"></tbody></table>
+</section>
+<div class="ad-slot"><!-- ADSENSE -->Advertisement</div>
+<article>
+
+<h2>How to use the sell put calculator</h2>
+<ol>
+ <li>Enter the current stock price and the strike of the put you want to sell.</li>
+ <li>Enter the premium (use the bid price) and the days until expiration.</li>
+ <li>Add the implied volatility from your broker's option chain to estimate the chance of assignment.</li>
+ <li>Check the return on cash, the effective buy price and the P/L table.</li>
+</ol>
+<h2>What happens when you sell a put</h2>
+<p>You receive a premium today and promise to buy 100 shares per contract at the strike if the stock is below it at expiration. If the stock stays above the strike, the put expires and you keep the premium. If it ends below, you are assigned and buy the shares at the strike, but the premium lowers your real cost.</p>
+<h2>Key numbers</h2>
+<ul>
+ <li><b>Return on cash</b> = premium ÷ (strike − premium): what you earn on the money set aside.</li>
+ <li><b>Effective buy price</b> = strike − premium. This is also your breakeven.</li>
+ <li><b>Chance of assignment</b>: the estimated probability the stock finishes below the strike, based on implied volatility.</li>
+</ul>
+<h2>Selling puts for income vs to buy stock</h2>
+<p>Some investors sell puts only for the premium and pick strikes far below the price. Others sell puts on stocks they want to own, as a way to get paid while waiting for a lower entry. If you're assigned, you can start selling <a href="/covered-call-calculator">covered calls</a> on the shares, which is the <a href="/wheel-strategy-calculator">wheel strategy</a>. For the full payoff chart and Greeks, use the calculator below or the <a href="/cash-secured-put-calculator">cash-secured put calculator</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Is selling puts a good strategy?</h3>
+<p>It pays steady premium when stocks are flat or rising. The risk is a sharp drop: you still have to buy the shares at the strike. Only sell puts on stocks you&#x27;re willing to own.</p>
+<h3>What is the maximum loss when selling a put?</h3>
+<p>Strike minus premium, times 100 per contract, if the stock goes to zero.</p>
+<h3>How is the chance of assignment estimated?</h3>
+<p>From the implied volatility, assuming a lognormal stock price at expiration. It&#x27;s an estimate; early assignment is also possible with American-style options.</p>
+<h3>Do I need the full cash to sell a put?</h3>
+<p>For a cash-secured put, yes: strike × 100 per contract. Margin accounts may require less, but that adds leverage and risk.</p>
+<p class="related"><b>More calculators:</b> <a href="/">Options Profit Calculator</a> · <a href="/covered-call-calculator">Covered Call calculator</a> · <a href="/cash-secured-put-calculator">Cash-Secured Put calculator</a> · <a href="/wheel-strategy-calculator">Wheel Strategy calculator</a> · <a href="/covered-call-breakeven-calculator">CC Breakeven calculator</a> · <a href="/covered-call-income-calculator">CC Income calculator</a> · <a href="/roll-covered-call-calculator">Roll Calculator calculator</a> · <a href="/protective-put-calculator">Protective Put calculator</a> · <a href="/iron-condor-calculator">Iron Condor calculator</a> · <a href="/dividend-reinvestment-calculator">Dividend (DRIP) calculator</a> · <a href="/yield-on-cost-calculator">Yield on Cost calculator</a> · <a href="/fire-calculator">FIRE calculator</a></p>
+<p style="font-size:13px;color:var(--mut)"><i>For educational purposes only. Not financial advice. Options involve risk and are not suitable for all investors.</i></p>
+</article>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> OptionPayoffCalc · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · Calculations run locally in your browser.</div></footer>
+<div class="toast" id="toast">Link copied</div>
+<script src="/calc.js?v=6"></script>
+</body>
+</html>

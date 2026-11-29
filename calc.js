@@ -11,6 +11,7 @@ const DESC={
  bear_put:"Buy a put and sell a lower-strike put. A cheaper bearish bet with capped profit.",
  iron_condor:"Sell an out-of-the-money put spread and call spread. Profits if the stock stays inside a range.",
  collar:"Own shares, buy a protective put and sell a call to help pay for it. Limits both loss and gain.",
+ protective_put:"Own 100 shares and buy 1 put as insurance. Your loss is limited below the put strike; your upside stays open, minus the cost of the put.",
  long_straddle:"Buy a call and a put at the same strike. Profits from a large move in either direction.",
  custom:"Build any combination of stock and option legs (up to 8)."
 };
@@ -49,7 +50,8 @@ function preset(name){const S=st.S,n=st.n;
  bear_put:[leg("put","long",n,rk(S)),leg("put","short",n,rk(S*0.95))],
  iron_condor:[leg("put","long",n,rk(S*0.9)),leg("put","short",n,rk(S*0.95)),leg("call","short",n,rk(S*1.05)),leg("call","long",n,rk(S*1.1))],
  collar:[leg("stock","long",100*n,S),leg("put","long",n,rk(S*0.95)),leg("call","short",n,rk(S*1.05))],
- long_straddle:[leg("call","long",n,rk(S)),leg("put","long",n,rk(S))]};
+ long_straddle:[leg("call","long",n,rk(S)),leg("put","long",n,rk(S))],
+ protective_put:[leg("stock","long",100*n,S),leg("put","long",n,rk(S*0.95))]};
  return m[name]||st.legs;}
 
 /* ---------- legs UI ---------- */
@@ -120,6 +122,8 @@ function extras(a,net){const ann=x=>st.days>0?" ("+pct(x*365/st.days)+" /yr)":""
  const stock=st.legs.find(l=>l.kind==="stock"&&l.pos==="long"),call=st.legs.find(l=>l.kind==="call"&&l.pos==="short"),put=st.legs.find(l=>l.kind==="put"&&l.pos==="short");
  if(st.strat==="covered_call"&&stock&&call){const S0=stock.strike,prem=call.price,called=(prem+call.strike-S0)/S0,flat=prem/S0;
   k="If called · If unchanged · Downside cushion";v=pct(called)+ann(called)+"  ·  "+pct(flat)+"  ·  "+pct(prem/S0);}
+ else if(st.strat==="protective_put"&&stock&&st.legs.find(l=>l.kind==="put"&&l.pos==="long")){const lp=st.legs.find(l=>l.kind==="put"&&l.pos==="long"),S0=stock.strike,cost=lp.price/S0,floor=(S0-lp.strike+lp.price)/S0;
+  k="Insurance cost · Max loss · Floor price";v=pct(cost)+ann(cost)+"  ·  -"+pct(floor)+"  ·  $"+lp.strike.toFixed(2);}
  else if(st.strat==="csp"&&put){const ret=put.price/(put.strike-put.price);k="Return on cash · Effective buy price";
   v=pct(ret)+ann(ret)+"  ·  $"+(put.strike-put.price).toFixed(2);}
  else if(isFinite(a.maxP)&&isFinite(a.maxL)&&a.maxL<0){const rr=a.maxP/-a.maxL;v=pct(rr);}
@@ -310,9 +314,67 @@ function calc(){
  $("beCalled").textContent=pct(maxP/cap)+" ("+pct(maxP/cap*365/d)+" /yr)";
  $("beFlat").textContent=usd(flat)+" ("+pct(flat/cap)+")";
  $("beNote").innerHTML=`Your shares can fall from <b>$${S.toFixed(2)}</b> to <b>$${be.toFixed(2)}</b> (${pct(cushion)}) before the position loses money. Above <b>$${K.toFixed(2)}</b> your gain is capped at <b>${usd(maxP)}</b>.`;
- const pts=[...new Set([S*0.85,S*0.9,S*0.95,be,S,K,Math.max(K,S)*1.05,Math.max(K,S)*1.1].map(x=>+x.toFixed(2)))].filter(x=>x>0).sort((a,b)=>a-b);
+ const pts=[...new Set([S*0.85,S*0.9,S*0.95,S,K,Math.max(K,S)*1.05,Math.max(K,S)*1.1].map(x=>+x.toFixed(2)))].filter(x=>x>0&&Math.abs(x-be)>=0.006);pts.push(be);pts.sort((a,b)=>a-b);
  $("beRows").innerHTML=pts.map(x=>{const cc=(Math.min(x,K)-C+P+Dv-feeSh)*sh,so=(x-C+Dv)*sh,tag=Math.abs(x-be)<0.006?" (breakeven)":Math.abs(x-S)<0.006?" (today)":Math.abs(x-K)<0.006?" (strike)":"";
   return `<tr class="${tag?"cur":""}"><td>$${x.toFixed(2)}${tag}</td><td class="${cc>=0?"pos":"neg"}">${usd(cc)}</td><td class="${so>=0?"pos":"neg"}">${usd(so)}</td></tr>`;}).join("");
+}
+ids.forEach(i=>$(i).addEventListener("input",calc));calc();
+})();
+
+
+/* ---------- Covered call income calculator ---------- */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+if(!$("ciShares"))return;
+const ids=["ciShares","ciPrice","ciPrem","ciDays","ciCover","ciDiv","ciTarget"];
+const usd=(v,d)=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d??0,maximumFractionDigits:d??0});
+const pct=v=>(v*100).toFixed(2)+"%";
+function calc(){
+ const v={};ids.forEach(i=>v[i]=parseFloat($(i).value));
+ if(!isFinite(v.ciDiv))v.ciDiv=0;if(!isFinite(v.ciCover))v.ciCover=100;
+ if(["ciShares","ciPrice","ciPrem","ciDays"].some(i=>!isFinite(v[i]))||v.ciPrice<=0||v.ciDays<=0)return;
+ const contracts=Math.floor(v.ciShares*Math.min(100,Math.max(0,v.ciCover))/100/100),value=v.ciShares*v.ciPrice;
+ const perCycle=contracts*100*v.ciPrem,cycles=365/v.ciDays,annual=perCycle*cycles,monthly=annual/12,divA=value*v.ciDiv/100;
+ $("ciContracts").textContent=contracts+(contracts===1?" contract":" contracts");
+ $("ciCycle").textContent=usd(perCycle,2);$("ciMonth").textContent=usd(monthly)+"/mo";$("ciYear").textContent=usd(annual)+"/yr";
+ $("ciYield").textContent=value?pct(annual/value)+" /yr · "+pct(monthly/value)+" /mo":"–";
+ $("ciTotal").textContent=usd(annual+divA)+"/yr · "+usd((annual+divA)/12)+"/mo";
+ const perShareMonth=v.ciPrem*cycles/12;
+ if(isFinite(v.ciTarget)&&v.ciTarget>0&&perShareMonth>0){const need=Math.ceil(v.ciTarget/perShareMonth/100)*100;$("ciNeed").innerHTML=`About <b>${need.toLocaleString("en-US")} shares</b> (${need/100} contracts, ${usd(need*v.ciPrice)} of stock) to make <b>${usd(v.ciTarget)}/mo</b> at this premium.`;}
+ else $("ciNeed").textContent="";
+ if(contracts===0)$("ciNeed").innerHTML="You need at least 100 shares to sell one covered call. "+$("ciNeed").innerHTML;
+ let cum=0;const rows=[];for(let m=1;m<=12;m++){cum+=monthly;rows.push(`<tr><td>Month ${m}</td><td>${usd(monthly)}</td><td>${usd(cum)}</td></tr>`);}
+ $("ciRows").innerHTML=rows.join("");
+}
+ids.forEach(i=>$(i).addEventListener("input",calc));calc();
+})();
+
+/* ---------- Sell put calculator ---------- */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+if(!$("spS"))return;
+const ids=["spS","spK","spP","spD","spIV","spN","spFee"];
+const usd=v=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v*100).toFixed(2)+"%";
+function N(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2),p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p;}
+function calc(){
+ const v={};ids.forEach(i=>v[i]=parseFloat($(i).value));if(!isFinite(v.spFee))v.spFee=0;
+ if(["spS","spK","spP","spD","spN"].some(i=>!isFinite(v[i]))||v.spS<=0||v.spK<=0)return;
+ const n=Math.max(1,Math.round(v.spN)),sh=100*n,S=v.spS,K=v.spK,P=v.spP-v.spFee/100,d=Math.max(1,v.spD),T=d/365;
+ const cash=K*sh,net=cash-P*sh,ret=P/(K-P),be=K-P,disc=1-be/S;
+ $("spCash").textContent=usd(cash);$("spPrem").textContent=usd(P*sh);
+ $("spRet").textContent=pct(ret)+" ("+pct(ret*365/d)+" /yr)";
+ $("spBE").textContent="$"+be.toFixed(2);$("spDisc").textContent=pct(disc)+" below today";$("spDisc").className="v "+(disc>=0?"pos":"neg");
+ const iv=v.spIV/100;
+ if(isFinite(iv)&&iv>0){const d2=(Math.log(S/K)-iv*iv/2*T)/(iv*Math.sqrt(T)),pa=N(-d2),db=(Math.log(S/be)-iv*iv/2*T)/(iv*Math.sqrt(T));
+  $("spAssign").textContent=pct(pa);$("spPop").textContent=pct(N(db));}
+ else{$("spAssign").textContent="–";$("spPop").textContent="–";}
+ $("spNote").innerHTML=`You collect <b>${usd(P*sh)}</b> now. If ${S>K?"the stock falls below":"the stock stays below"} <b>$${K.toFixed(2)}</b>, you buy ${sh} shares at an effective price of <b>$${be.toFixed(2)}</b>${disc>0?`, ${pct(disc)} below today's price`:""}.`;
+ const pts=[...new Set([S*0.8,S*0.9,K*0.95,K,S,S*1.05,S*1.1].map(x=>+x.toFixed(2)))].filter(x=>x>0&&Math.abs(x-be)>=0.006);pts.push(be);pts.sort((a,b)=>a-b);
+ $("spRows").innerHTML=pts.map(x=>{const pl=(P-Math.max(0,K-x))*sh,tag=Math.abs(x-be)<0.006?" (breakeven)":Math.abs(x-S)<0.006?" (today)":Math.abs(x-K)<0.006?" (strike)":"";
+  return `<tr class="${tag?"cur":""}"><td>$${x.toFixed(2)}${tag}</td><td class="${pl>=0?"pos":"neg"}">${usd(pl)}</td><td>${x<K?"Assigned: you buy "+sh+" shares":"Put expires, keep premium"}</td></tr>`;}).join("");
 }
 ids.forEach(i=>$(i).addEventListener("input",calc));calc();
 })();
