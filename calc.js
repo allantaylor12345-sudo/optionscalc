@@ -289,3 +289,30 @@ function calc(){
 }
 ids.forEach(i=>$(i).addEventListener("input",calc));calc();
 })();
+
+/* ---------- Covered call breakeven calculator ---------- */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+if(!$("beS"))return;
+const ids=["beS","beCost","beK","beP","beDiv","beFee","beN","beD"];
+const usd=v=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v*100).toFixed(2)+"%";
+function calc(){
+ const v={};ids.forEach(i=>v[i]=parseFloat($(i).value));
+ ["beDiv","beFee"].forEach(i=>{if(!isFinite(v[i]))v[i]=0;});
+ if(["beS","beCost","beK","beP","beN","beD"].some(i=>!isFinite(v[i]))||v.beCost<=0||v.beS<=0)return;
+ const n=Math.max(1,Math.round(v.beN)),sh=100*n,feeSh=v.beFee/100,S=v.beS,C=v.beCost,K=v.beK,P=v.beP,Dv=v.beDiv,d=Math.max(1,v.beD);
+ const be=C-P-Dv+feeSh,cushion=(S-be)/S,maxP=(K-C+P+Dv-feeSh)*sh,flat=(Math.min(S,K)-C+P+Dv-feeSh)*sh,cap=C*sh;
+ $("beOut").textContent="$"+be.toFixed(2);
+ $("beCush").textContent=pct(cushion);$("beCush").className="v "+(cushion>=0?"pos":"neg");
+ $("beMax").textContent=usd(maxP);$("beMax").className="v "+(maxP>=0?"pos":"neg");
+ $("beCalled").textContent=pct(maxP/cap)+" ("+pct(maxP/cap*365/d)+" /yr)";
+ $("beFlat").textContent=usd(flat)+" ("+pct(flat/cap)+")";
+ $("beNote").innerHTML=`Your shares can fall from <b>$${S.toFixed(2)}</b> to <b>$${be.toFixed(2)}</b> (${pct(cushion)}) before the position loses money. Above <b>$${K.toFixed(2)}</b> your gain is capped at <b>${usd(maxP)}</b>.`;
+ const pts=[...new Set([S*0.85,S*0.9,S*0.95,be,S,K,Math.max(K,S)*1.05,Math.max(K,S)*1.1].map(x=>+x.toFixed(2)))].filter(x=>x>0).sort((a,b)=>a-b);
+ $("beRows").innerHTML=pts.map(x=>{const cc=(Math.min(x,K)-C+P+Dv-feeSh)*sh,so=(x-C+Dv)*sh,tag=Math.abs(x-be)<0.006?" (breakeven)":Math.abs(x-S)<0.006?" (today)":Math.abs(x-K)<0.006?" (strike)":"";
+  return `<tr class="${tag?"cur":""}"><td>$${x.toFixed(2)}${tag}</td><td class="${cc>=0?"pos":"neg"}">${usd(cc)}</td><td class="${so>=0?"pos":"neg"}">${usd(so)}</td></tr>`;}).join("");
+}
+ids.forEach(i=>$(i).addEventListener("input",calc));calc();
+})();
